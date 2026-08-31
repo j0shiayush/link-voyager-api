@@ -60,10 +60,12 @@ class VoyagerParser:
                 
             entity_type = entity.get("$type") or ""
 
+            # 1. Main Profile Information
             if "identity.profile.Profile" in entity_type:
                 if not profile_entity or "headline" in entity:
                     profile_entity = entity
 
+            # 2. Experience / Positions
             elif "identity.profile.Position" in entity_type:
                 title = entity.get("title")
                 company_name = entity.get("companyName")
@@ -86,6 +88,7 @@ class VoyagerParser:
                         )
                     )
 
+            # 3. Education
             elif "identity.profile.Education" in entity_type:
                 school_name = entity.get("schoolName")
                 degree_name = entity.get("degreeName")
@@ -104,11 +107,13 @@ class VoyagerParser:
                         )
                     )
 
+            # 4. Skills
             elif "identity.profile.Skill" in entity_type:
                 name = entity.get("name")
                 if name and name not in skills:
                     skills.append(name)
 
+            # 5. Certifications
             elif "identity.profile.Certification" in entity_type:
                 name = entity.get("name")
                 authority = entity.get("authority") or entity.get("issuingAuthority")
@@ -127,6 +132,7 @@ class VoyagerParser:
                         )
                     )
 
+            # 6. Languages
             elif "identity.profile.Language" in entity_type:
                 name = entity.get("name")
                 proficiency = entity.get("proficiency")
@@ -143,9 +149,11 @@ class VoyagerParser:
         
         location = profile_entity.get("locationName") or profile_entity.get("geoLocationName") if profile_entity else None
 
+        # Safely parse Profile & Cover Pictures by handling nulls
         pfp_url = None
         bg_url = None
         if profile_entity:
+            # Safely navigate the nested dictionaries
             profile_pic_dict = profile_entity.get("profilePicture") or {}
             display_ref_dict = profile_pic_dict.get("displayImageReference") or {}
             photo_vector = display_ref_dict.get("vectorImage")
